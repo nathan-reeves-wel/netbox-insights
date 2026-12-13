@@ -37,7 +37,8 @@
     {% endif %}
     <p class="text-muted small mb-0 mt-2">
       <i class="mdi mdi-information-outline me-1"></i>
-      {% trans "These are the same filters used on the Device Insights list — hold Ctrl / Cmd to select multiple values." %}
+      {% trans "These are the same filters used on the Device Insights list — hold Ctrl / Cmd to select multiple values, including any Saved Filters you've created for Devices. Owner and whitelisted custom-field filters aren't shown here (they need JS widgets this page doesn't load); use the full" %}
+      <a href="{{ device_list_url }}">{% trans "Device Insights list" %}</a> {% trans "for those." %}
     </p>
   </div>
 </div>
@@ -136,6 +137,76 @@
       </div>
     </div>
   </div>
+</div>
+
+{# ── Table: supported / unsupported breakdown by site ── #}
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">
+      <i class="mdi mdi-map-marker-multiple me-1 text-muted"></i>
+      {% trans "By Site" %}
+    </h5>
+    <span class="badge text-bg-secondary">{{ support_status.site_breakdown|length }} site{{ support_status.site_breakdown|length|pluralize }}</span>
+  </div>
+  {% if support_status.site_breakdown %}
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-sm mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th style="min-width:180px">{% trans "Site" %}</th>
+            <th class="text-center" style="min-width:100px">{% trans "Supported" %}</th>
+            <th class="text-center" style="min-width:100px">{% trans "Unsupported" %}</th>
+            <th class="text-center" style="min-width:100px">{% trans "No Status Set" %}</th>
+            <th class="text-center" style="min-width:80px">{% trans "Total" %}</th>
+            <th class="text-center" style="min-width:110px">{% trans "% Unsupported" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for site in support_status.site_breakdown %}
+          <tr>
+            <td>
+              {% if site.site_id %}
+                <a href="{% url 'dcim:site' pk=site.site_id %}">{{ site.site_name }}</a>
+              {% else %}
+                <span class="text-muted">{{ site.site_name }}</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              {% if site.supported %}
+                <a href="{{ site.supported_url }}" target="_blank" rel="noopener noreferrer">{{ site.supported }}</a>
+              {% else %}
+                <span class="text-muted">0</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              {% if site.unsupported %}
+                <a href="{{ site.unsupported_url }}" target="_blank" rel="noopener noreferrer" class="fw-bold text-danger">{{ site.unsupported }}</a>
+              {% else %}
+                <span class="text-muted">0</span>
+              {% endif %}
+            </td>
+            <td class="text-center text-muted">{{ site.unknown }}</td>
+            <td class="text-center fw-bold">{{ site.total }}</td>
+            <td class="text-center">
+              <span class="badge text-bg-{% if site.pct_unsupported >= 75 %}danger{% elif site.pct_unsupported >= 25 %}warning{% else %}success{% endif %}">
+                {{ site.pct_unsupported }}%
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card-body">
+    <div class="alert alert-info mb-0">
+      <i class="mdi mdi-information-outline me-1"></i>
+      {% trans "No devices match the current filters." %}
+    </div>
+  </div>
+  {% endif %}
 </div>
 
 {% endblock content %}
